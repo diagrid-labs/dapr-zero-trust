@@ -6,6 +6,12 @@ To read about the application architecture and for complete instructions on how 
 
 This repository accompanies the [Diagrid Dapr Zero Trust blog](https://thenewstack.io/zero-trust-security-for-distributed-applications-with-dapr-open-source/) and was presented at [AppDeveloperCon Europe 2024](https://youtu.be/3BCIGU3EiGE?feature=shared).
 
+## Prerequisites
+
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/), [kind](https://kind.sigs.k8s.io/), and [helm](https://helm.sh/docs/intro/install/) — to run a local Kubernetes cluster (same setup as [Conductor Pizza Store](https://github.com/diagrid-labs/conductor-pizza-store)).
+- Java 17 and [Maven](https://maven.apache.org/) — if you want to build the services from source.
+- A REST client such as the [VS Code REST Client](https://marketplace.visualstudio.com/items?itemName=humao.rest-client) for testing the zero trust scenarios in [test.rest](./test.rest).
+
 ## Set-up Instructions
 
 1. Follow the instructions to deploy the Pizza Store System on Kubernetes as described [here](https://github.com/diagrid-labs/conductor-pizza-store?tab=readme-ov-file#installation).
@@ -45,3 +51,19 @@ This repository accompanies the [Diagrid Dapr Zero Trust blog](https://thenewsta
 1. Use the [VS Code REST Client](https://marketplace.visualstudio.com/items?itemName=humao.rest-client) or another HTTP Client to test the zero trust scenarios desribed [here](./test.rest).
 
 Read more about additional Dapr Security features to add to your distributed apps [here](https://docs.dapr.io/concepts/security-concept/).
+
+## Project structure
+
+- `pizza-store/` — Spring Boot front-end / back-end service for placing orders.
+- `pizza-kitchen/` — Spring Boot service that prepares orders.
+- `pizza-delivery/` — Spring Boot service that delivers orders.
+- `k8s/` — Kubernetes manifests with the zero-trust Dapr configuration applied.
+- `scripts/` — Helper scripts for the demo.
+- `test.rest` — REST requests that exercise the zero-trust scenarios.
+- `run.sh` — Convenience script to drive the demo.
+- `.tours/` — VS Code Tour walkthroughs.
+- `local.md` — Notes for running locally.
+
+---
+
+Join the [Dapr Discord](https://diagrid.ws/dapr-discord) for Q&A and chat with other community members!
