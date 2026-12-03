@@ -2,6 +2,7 @@ package io.diagrid.dapr;
 
 import static io.restassured.RestAssured.given;
 import static io.restassured.RestAssured.with;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Duration;
 
@@ -48,12 +49,26 @@ public class PizzaStoreCharacterizationTest {
                 .then().statusCode(200).extract().asString();
         JSONAssert.assertEquals(ORDER_JSON, body, JSONCompareMode.STRICT);
 
-        // The order is stored asynchronously in the Dapr state store
-        Awaitility.await().atMost(Duration.ofSeconds(20)).until(
-                () -> given().when().get("/order").then().extract().statusCode() == 200
-                        && given().when().get("/order").asString().contains("order-1"));
+        // The order is stored asynchronously in the Dapr state store. The store writes the list with a
+        // read-modify-write, so an order thread still running from the previous test class (same
+        // Spring context) can overwrite it. In that case the order is posted again.
+        for (int attempt = 1; attempt <= 3 && !isStored(Duration.ofSeconds(8)); attempt++) {
+            with().body(ORDER_JSON).contentType(ContentType.JSON).when().post("/order").then().statusCode(200);
+        }
+        assertThat(isStored(Duration.ofSeconds(8))).isTrue();
         String orders = given().when().get("/order").then().statusCode(200).extract().asString();
         JSONAssert.assertEquals("{\"orders\":[" + ORDER_JSON + "]}", orders, JSONCompareMode.STRICT);
+    }
+
+    private boolean isStored(Duration wait) {
+        try {
+            Awaitility.await().atMost(wait).until(
+                    () -> given().when().get("/order").then().extract().statusCode() == 200
+                            && given().when().get("/order").asString().contains("order-1"));
+            return true;
+        } catch (org.awaitility.core.ConditionTimeoutException e) {
+            return false;
+        }
     }
 
     @Test
