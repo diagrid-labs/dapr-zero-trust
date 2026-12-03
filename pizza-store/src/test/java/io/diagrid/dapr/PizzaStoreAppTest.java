@@ -21,16 +21,18 @@ public class PizzaStoreAppTest {
     @Import(DaprTestContainersConfig.class)
     static class AppTestConfiguration {
 
+        // Bumped by hand: Dependabot does not see image tags in Java code.
         @Bean
         WireMockContainer wireMockContainer() {
             return new WireMockContainer("wiremock/wiremock:3.1.0")
-                    .withMappingFromResource("kitchen", "kitchen-service-stubs.json");
+                    .withMappingFromResource("kitchen", "kitchen-service-stubs.json")
+                    .withMappingFromResource("delivery", "delivery-service-stubs.json");
         }
 
         // Spring Boot 4 no longer injects a DynamicPropertyRegistry into @Bean methods
         @Bean
         DynamicPropertyRegistrar wireMockProperties(WireMockContainer container) {
-            return properties -> properties.add("dapr-http.base-url", container::getBaseUrl);
+            return properties -> properties.add("DAPR_HTTP_ENDPOINT", container::getBaseUrl);
         }
     }
 

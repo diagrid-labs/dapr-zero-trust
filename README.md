@@ -9,7 +9,7 @@ This repository accompanies the [Diagrid Dapr Zero Trust blog](https://thenewsta
 ## Prerequisites
 
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/), [kind](https://kind.sigs.k8s.io/), and [helm](https://helm.sh/docs/intro/install/) — to run a local Kubernetes cluster (same setup as [Conductor Pizza Store](https://github.com/diagrid-labs/conductor-pizza-store)).
-- Java 21 and [Maven](https://maven.apache.org/) (or the `./mvnw` wrapper in each service folder) — if you want to build the services from source. Check with `java -version`.
+- Java 21 and [Maven](https://maven.apache.org/) (or the `./mvnw` wrapper in each service folder), if you want to build the services from source. Check with `java -version`.
 - The [Dapr CLI](https://docs.dapr.io/getting-started/install-dapr-cli/) 1.19 and Docker, if you want to run a service on your machine (see [Run a service locally](#run-a-service-locally)):
 
     ```bash

@@ -49,8 +49,7 @@ public class PizzaStoreCharacterizationTest {
         JSONAssert.assertEquals(ORDER_JSON, body, JSONCompareMode.STRICT);
 
         // The order is stored asynchronously in the Dapr state store
-        // The order thread also calls the kitchen via a sidecar that is not there; ignore its exception
-        Awaitility.await().dontCatchUncaughtExceptions().atMost(Duration.ofSeconds(20)).until(
+        Awaitility.await().atMost(Duration.ofSeconds(20)).until(
                 () -> given().when().get("/order").then().extract().statusCode() == 200
                         && given().when().get("/order").asString().contains("order-1"));
         String orders = given().when().get("/order").then().statusCode(200).extract().asString();

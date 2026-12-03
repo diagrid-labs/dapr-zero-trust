@@ -20,6 +20,7 @@ import io.dapr.testcontainers.Subscription;
 public class DaprTestContainersConfig {
 
   // Dapr runtime image tag. CI passes DAPR_IMAGE_TAG; the default is the version in the README.
+  // Bumped by hand: Dependabot does not see this default. Keep it equal to the README and ci.yml.
   private static final String DAPR_TAG = System.getenv().getOrDefault("DAPR_IMAGE_TAG", "1.19.2");
 
   @Bean
