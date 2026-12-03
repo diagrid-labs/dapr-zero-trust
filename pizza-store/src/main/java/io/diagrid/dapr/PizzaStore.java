@@ -20,9 +20,17 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestTemplate;
 
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
+
 import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
+
+import tools.jackson.databind.MapperFeature;
+import tools.jackson.databind.cfg.DateTimeFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 import io.dapr.client.DaprClient;
 import io.dapr.client.DaprClientBuilder;
@@ -51,7 +59,22 @@ public class PizzaStore {
   public record Info(String publicIp){}
 
   private String KEY = "orders";
-  private static RestTemplate restTemplate;
+  private static final RestTemplate restTemplate = newRestTemplate();
+
+  /**
+   * The calls to the kitchen and delivery services keep the JSON that Spring Boot 3 sent: java.util.Date
+   * as epoch millis (the Dapr SDK writes the events the same way), properties in declaration order.
+   * Jackson 3 defaults to an ISO string and sorted properties, so a mapper is configured here.
+   * Boot's own mapper is not used, it writes the dates as +00:00 strings for the store's responses.
+   */
+  private static RestTemplate newRestTemplate() {
+    JsonMapper mapper = JsonMapper.builder()
+        .enable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)
+        .disable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)
+        .changeDefaultPropertyInclusion(incl -> JsonInclude.Value.construct(Include.ALWAYS, Include.ALWAYS))
+        .build();
+    return new RestTemplate(List.of(new JacksonJsonHttpMessageConverter(mapper)));
+  }
 
   private final SimpMessagingTemplate simpMessagingTemplate;
 
@@ -220,7 +243,6 @@ public class PizzaStore {
   }
 
   private void callKitchenService(Order order) {
-    restTemplate = new RestTemplate();
     HttpHeaders headers = new HttpHeaders();
     headers.add("Content-Type", "application/json");
     headers.add("dapr-app-id", "kitchen-service");
@@ -231,7 +253,6 @@ public class PizzaStore {
   }
 
   private void callDeliveryService(Order order) {
-    restTemplate = new RestTemplate();
     HttpHeaders headers = new HttpHeaders();
     headers.add("Content-Type", "application/json");
     headers.add("dapr-app-id", "delivery-service");
@@ -242,7 +263,6 @@ public class PizzaStore {
   }
 
   private void callNonExistingService(Order order) {
-    restTemplate = new RestTemplate();
     HttpHeaders headers = new HttpHeaders();
     headers.add("Content-Type", "application/json");
     headers.add("dapr-app-id", "nonexisting-service");

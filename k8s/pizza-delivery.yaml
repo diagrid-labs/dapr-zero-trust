@@ -12,7 +12,7 @@ spec:
         dapr.io/app-id: delivery-service
         dapr.io/app-port: "8080"
         dapr.io/enabled: "true"
-        dapr.io/log-l: "debug"
+        dapr.io/log-level: "debug"
       labels:
         app: pizza-delivery-service
         app.kubernetes.io/name: pizza-delivery-service
@@ -21,6 +21,7 @@ spec:
     spec:
       containers:
       - name: pizza-delivery-service
+        # Bumped by hand: Dependabot does not read image tags in Kubernetes manifests.
         image: salaboy/pizza-delivery:0.1.0
         imagePullPolicy: Always
         env:

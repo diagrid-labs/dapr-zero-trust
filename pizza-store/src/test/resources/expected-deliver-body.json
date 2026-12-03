@@ -1,0 +1,1 @@
+{"id":"order-wire-1","customer":{"name":"alice","email":"alice@email.com"},"items":[{"type":"vegetarian","amount":2}],"orderDate":1698776035571,"status":"placed"}
