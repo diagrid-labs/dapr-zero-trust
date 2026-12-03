@@ -27,7 +27,7 @@ public class RawEventsFilter extends OncePerRequestFilter {
             chain.doFilter(request, response);
             return;
         }
-        ContentCachingRequestWrapper wrapper = new ContentCachingRequestWrapper(request);
+        ContentCachingRequestWrapper wrapper = new ContentCachingRequestWrapper(request, 1_048_576);
         try {
             chain.doFilter(wrapper, response);
         } finally {

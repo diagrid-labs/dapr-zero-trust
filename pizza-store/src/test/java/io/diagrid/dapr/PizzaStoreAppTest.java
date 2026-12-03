@@ -3,12 +3,11 @@ package io.diagrid.dapr;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-import org.springframework.boot.testcontainers.context.ImportTestcontainers;
 import org.springframework.context.annotation.Bean;
-import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.DynamicPropertyRegistrar;
 import org.wiremock.integrations.testcontainers.WireMockContainer;
 
-import io.diagrid.dapr.profiles.DaprBasicProfile;
 
 
 @SpringBootApplication
@@ -19,17 +18,19 @@ public class PizzaStoreAppTest {
                 .run(args);
     }
 
-    @ImportTestcontainers(DaprBasicProfile.class)
+    @Import(DaprTestContainersConfig.class)
     static class AppTestConfiguration {
 
         @Bean
-        WireMockContainer wireMockContainer(DynamicPropertyRegistry properties) {
-
-            var container = new WireMockContainer("wiremock/wiremock:3.1.0")
+        WireMockContainer wireMockContainer() {
+            return new WireMockContainer("wiremock/wiremock:3.1.0")
                     .withMappingFromResource("kitchen", "kitchen-service-stubs.json");
+        }
 
-            properties.add("dapr-http.base-url", container::getBaseUrl);
-            return container;
+        // Spring Boot 4 no longer injects a DynamicPropertyRegistry into @Bean methods
+        @Bean
+        DynamicPropertyRegistrar wireMockProperties(WireMockContainer container) {
+            return properties -> properties.add("dapr-http.base-url", container::getBaseUrl);
         }
     }
 
