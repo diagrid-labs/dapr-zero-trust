@@ -1,0 +1,31 @@
+version: 2
+updates:
+  - package-ecosystem: maven
+    directories:
+      - "/pizza-store"
+      - "/pizza-kitchen"
+      - "/pizza-delivery"
+    schedule:
+      interval: weekly
+    groups:
+      dapr:
+        patterns:
+          - "io.dapr*"
+      spring-boot:
+        patterns:
+          - "org.springframework.boot*"
+      quarkus:
+        patterns:
+          - "io.quarkus*"
+          - "io.quarkiverse*"
+    # Keep the Dapr SDK in step with the daprd image the tests pin (DAPR_IMAGE_TAG, default 1.19.2).
+    # The Kubernetes manifests in k8s/ pin the salaboy/pizza-* image tags by hand, Dependabot does not read them.
+    # JUnit 4 (junit:junit) is only there for org.junit.Assert in the kitchen and delivery tests.
+    ignore:
+      - dependency-name: "junit:junit"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly

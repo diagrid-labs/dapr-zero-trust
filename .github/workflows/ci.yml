@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays 06:17 UTC
+
+permissions:
+  contents: read
+
+# The three services are separate Maven projects without a parent POM, so each gets its own job.
+# The tests start daprd, placement and scheduler on the same tag (DAPR_IMAGE_TAG, default 1.19.2).
+jobs:
+  pizza-store:
+    uses: diagrid-labs/.github/.github/workflows/java-build-test.yml@v1
+    with:
+      working-directory: pizza-store
+      prepull-images: |
+        daprio/daprd
+        daprio/placement
+        daprio/scheduler
+
+  pizza-kitchen:
+    uses: diagrid-labs/.github/.github/workflows/java-build-test.yml@v1
+    with:
+      working-directory: pizza-kitchen
+      prepull-images: |
+        daprio/daprd
+        daprio/placement
+        daprio/scheduler
+
+  pizza-delivery:
+    uses: diagrid-labs/.github/.github/workflows/java-build-test.yml@v1
+    with:
+      working-directory: pizza-delivery
+      prepull-images: |
+        daprio/daprd
+        daprio/placement
+        daprio/scheduler
+
+  notify:
+    needs: [pizza-store, pizza-kitchen, pizza-delivery]
+    if: failure() && github.event_name == 'schedule'
+    permissions:
+      issues: write
+    uses: diagrid-labs/.github/.github/workflows/notify-scheduled-failure.yml@v1
