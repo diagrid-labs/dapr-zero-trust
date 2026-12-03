@@ -28,8 +28,12 @@ public class PizzaDeliveryTest {
     @Autowired
     private SubscriptionsRestController subscriptionsRestController;
 
+    @Autowired
+    private RawEventsFilter rawEvents;
+
     @Test
     public void testDelivery() throws Exception {
+        SubscriptionWarmup.awaitSubscription(rawEvents, subscriptionsRestController);
         with().body(new Order(UUID.randomUUID().toString(), 
                                 Arrays.asList(new OrderItem(PizzaType.pepperoni, 1)), 
                                 new Date()))

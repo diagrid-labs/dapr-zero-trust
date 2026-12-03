@@ -43,6 +43,7 @@ public class PizzaKitchenCharacterizationTest {
 
     @Test
     public void prepareReturnsEmpty200AndPublishesEventPayloads() throws Exception {
+        SubscriptionWarmup.awaitSubscription(rawEvents, subscriptions);
         String body = with().body(ORDER).contentType(ContentType.JSON)
                 .when().request("PUT", "/prepare")
                 .then().assertThat().statusCode(200)
