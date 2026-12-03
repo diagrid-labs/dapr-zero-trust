@@ -23,6 +23,7 @@ spec:
     spec:
       containers:
       - name: pizza-store-service
+        # Bumped by hand: Dependabot does not read image tags in Kubernetes manifests.
         image: salaboy/pizza-store:0.1.0
         imagePullPolicy: Always
         env:
@@ -30,7 +31,7 @@ spec:
           value: "-XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:MaxRAMPercentage=75 -XX:TieredStopAtLevel=1"
         - name: PUBLIC_IP
           value: localhost:8080
-        - name: STATESTORE_NAME
+        - name: STATE_STORE_NAME
           value: kvstore
         livenessProbe:
           httpGet:

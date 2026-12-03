@@ -21,6 +21,7 @@ spec:
     spec:
       containers:
       - name: pizza-kitchen-service
+        # Bumped by hand: Dependabot does not read image tags in Kubernetes manifests.
         image: salaboy/pizza-kitchen:0.1.0
         imagePullPolicy: Always
         env:
